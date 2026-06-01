@@ -2198,7 +2198,7 @@
         if (remoteState) {
           cloudApplyingRemote = true;
           try {
-            applyImportedJson(remoteState, { message: "클라우드 동기화됨", skipCloudSave: true });
+            applyImportedJson(remoteState, { message: "클라우드 동기화됨", skipCloudSave: true, preserveView: true });
             const payload = exportPayload();
             cloudLastSignature = JSON.stringify({
               records: payload.records,
@@ -2293,8 +2293,10 @@
       historyColumns = payload.historyColumns && typeof payload.historyColumns === "object"
         ? normalizeHistoryColumns(payload.historyColumns.detail || historyColumns.detail, payload.historyColumns.action || historyColumns.action)
         : historyColumns;
-      selectedDate = normalizeDateKey(payload.selectedDate) || Object.keys(records).sort().pop() || todayKey();
-      $("#monthInput").value = payload.month || selectedDate.slice(0, 7);
+      if (!options.preserveView) {
+        selectedDate = normalizeDateKey(payload.selectedDate) || Object.keys(records).sort().pop() || todayKey();
+        $("#monthInput").value = payload.month || selectedDate.slice(0, 7);
+      }
       activeHistoryFilter = "";
       savedNoticeKey = "";
       localStorage.setItem(storeKey, JSON.stringify(records));
