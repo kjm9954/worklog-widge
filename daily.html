@@ -1631,6 +1631,7 @@
       <span style="flex:1"></span>
       <div class="header-actions">
         <button class="btn sm" onclick="exportJson()" title="JSON 백업"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2zM17 21v-8H7v8M7 3v5h8"/></svg> 백업</button>
+        <button class="btn sm" onclick="exportStateToTab()" title="worklog로 옮길 JSON을 새 탭에 텍스트로 추출"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3l-9 9M15 3h6v6M10 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg> 추출</button>
         <button class="btn sm" onclick="document.getElementById('importInput').click()" title="JSON 복원"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg> 복원</button>
         <input type="file" id="importInput" accept="application/json,.json" style="display:none" onchange="importJson(event, render)">
         <button id="deviceToggle" class="theme-toggle" onclick="toggleDevice()" title="모바일 모드로">📱</button>
@@ -4086,6 +4087,19 @@ const COL_DEFAULT = { project: 62, name: 200, target: 72, start: 92, end: 92, pr
       });
       localStorage.setItem(CUSTOM_DEFAULTS_KEY, JSON.stringify(out));
     } catch (e) {}
+  }
+
+  function exportStateToTab() {
+    try {
+      const json = JSON.stringify(state, null, 2);
+      const w = window.open('', '_blank');
+      if (!w) { alert('팝업이 차단됐어요. 팝업을 허용하고 다시 눌러주세요.'); return; }
+      const pre = w.document.createElement('pre');
+      pre.textContent = json;
+      pre.style.cssText = 'white-space:pre-wrap;word-break:break-all;font-size:12px;padding:16px;font-family:monospace';
+      w.document.body.appendChild(pre);
+      w.document.title = 'worklog-export';
+    } catch (e) { alert('추출 실패: ' + (e.message || e)); }
   }
 
   function init() {
